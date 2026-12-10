@@ -1,16 +1,18 @@
-# kate-scl: Siemens SCL w Kate
+# kate-scl: Siemens SCL in Kate
 
-Obsługa SCL z TIA Portal i ze STEP 7 v5.x w Kate (KF6).
+Support for SCL from TIA Portal and STEP 7 v5.x in Kate (KF6).
 
-| Część | Plik | Działa w |
+*Polska wersja: [README.pl.md](README.pl.md).*
+
+| Part | File | Works in |
 |---|---|---|
-| Podświetlanie i zwijanie bloków | `syntax/scl.xml` | Kate, KWrite, Krusader, KDevelop |
-| Wcięcia podczas pisania | `script/indentation/scl.js` | Kate, KWrite, Krusader |
-| Formatowanie (`Ctrl+Alt+F`) | `script/commands/scl.js` | Kate, KWrite |
-| Sprawdzanie składni na żywo | plugin `sclplugin` | Kate |
-| Sprawdzanie z wiersza poleceń | `scl-lint` | wszędzie |
+| Highlighting and code folding | `syntax/scl.xml` | Kate, KWrite, Krusader, KDevelop |
+| Indentation while typing | `script/indentation/scl.js` | Kate, KWrite, Krusader |
+| Formatting (`Ctrl+Alt+F`) | `script/commands/scl.js` | Kate, KWrite |
+| Live syntax checking | `sclplugin` plugin | Kate |
+| Command-line checking | `scl-lint` | everywhere |
 
-## Instalacja na Gentoo (wszystko naraz)
+## Installing on Gentoo (everything at once)
 
     mkdir -p /var/db/repos/local/kde-misc/kate-scl
     cp gentoo/kde-misc/kate-scl/kate-scl-0.1.ebuild /var/db/repos/local/kde-misc/kate-scl/
@@ -18,21 +20,21 @@ Obsługa SCL z TIA Portal i ze STEP 7 v5.x w Kate (KF6).
     cd /var/db/repos/local/kde-misc/kate-scl && ebuild kate-scl-0.1.ebuild manifest
     emerge -av kde-misc/kate-scl
 
-(Zakłada lokalne repozytorium `local` w `/etc/portage/repos.conf`.)
+(Assumes a local repository named `local` in `/etc/portage/repos.conf`.)
 
-## Instalacja ręczna (CMake)
+## Manual installation (CMake)
 
     cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
     cmake --build build
     ctest --test-dir build
     sudo cmake --install build
 
-Wymaga Qt 6, a dla pluginu także KF6 TextEditor, I18n, CoreAddons i extra-cmake-modules.
-Bez KF6: `-DBUILD_KATE_PLUGIN=OFF` (zbuduje tylko `scl-lint`).
+Requires Qt 6; the plugin also needs KF6 TextEditor, I18n, CoreAddons and extra-cmake-modules.
+Without KF6: `-DBUILD_KATE_PLUGIN=OFF` (builds only `scl-lint`).
 
-Po instalacji zrestartuj Kate i włącz plugin: **Ustawienia → Konfiguruj Kate → Wtyczki → SCL Checker**.
+After installing, restart Kate and enable the plugin: **Settings → Configure Kate → Plugins → SCL Checker**.
 
-## Instalacja tylko dla użytkownika, bez kompilacji (części 1 i 2)
+## Per-user installation without compiling (parts 1 and 2)
 
     mkdir -p ~/.local/share/org.kde.syntax-highlighting/syntax \
              ~/.local/share/katepart5/script/indentation ~/.local/share/katepart5/script/commands
@@ -40,66 +42,70 @@ Po instalacji zrestartuj Kate i włącz plugin: **Ustawienia → Konfiguruj Kate
     cp script/indentation/scl.js    ~/.local/share/katepart5/script/indentation/
     cp script/commands/scl.js       ~/.local/share/katepart5/script/commands/
 
-(Katalog nazywa się `katepart5` także w KF6.)
+(The directory is called `katepart5` in KF6 as well.)
 
-## 1. Podświetlanie
+## 1. Highlighting
 
-Pliki `*.scl` i `*.udt` wybierają składnię **SCL (Siemens)** automatycznie (ręcznie: Narzędzia →
-Tryb podświetlania → Sources). Zwijane są: FUNCTION/FB/OB/DB/TYPE, VAR…END_VAR, STRUCT, IF, CASE,
-FOR, WHILE, REPEAT, REGION, CONST, LABEL i komentarze.
+`*.scl` and `*.udt` files select the **SCL (Siemens)** syntax automatically (manually: Tools →
+Highlighting → Sources). Folding covers FUNCTION/FB/OB/DB/TYPE, VAR…END_VAR, STRUCT, IF, CASE,
+FOR, WHILE, REPEAT, REGION, CONST, LABEL and comments.
 
-Kolory: słowa kluczowe granatowe i pogrubione, typy wbudowane ciemnozielone i pogrubione,
-wywołania funkcji/bloków (`LEN(`, `"Fc"(`, `#Instancja(`) magenta, nazwy parametrów (`IN :=`,
-`OUT =>`) ciemnozielone, `REGION`/`END_REGION` pogrubione na tle. Kolory są wpisane na sztywno
-w `syntax/scl.xml` (atrybuty `color=` w `<itemDatas>`), więc nie zmieniają się z motywem; przy
-ciemnym motywie zmień je tam albo w Ustawienia → Kolory → Style podświetlania tekstu.
+Colors: keywords navy and bold, built-in types dark green and bold, function/block calls
+(`LEN(`, `"Fc"(`, `#Instance(`) magenta, parameter names (`IN :=`, `OUT =>`) dark green,
+`REGION`/`END_REGION` bold on a background. The colors are hardcoded in `syntax/scl.xml`
+(`color=` attributes in `<itemDatas>`), so they don't follow the color theme; with a dark theme,
+change them there or in Settings → Configure Kate → Color Themes.
 
-## 2. Wcięcia i formatowanie
+## 2. Indentation and formatting
 
-* Po `THEN`, `DO`, `OF`, `BEGIN`, `VAR…`, `STRUCT`, `REGION` następna linia jest wcięta;
-  `END_…`, `ELSE`, `ELSIF`, `UNTIL` cofają się od razu po wpisaniu.
-* Wieloliniowy warunek IF/WHILE dostaje +1 poziom, a `THEN`/`DO` w osobnej linii wraca do poziomu IF.
-* Parametry wywołania w kolejnych liniach są wyrównane do pierwszego parametru po `(`.
-* W CASE etykiety są o 1 poziom, a instrukcje o 2 poziomy głębiej.
-* **Narzędzia → Skrypty → SCL → Format SCL** (`Ctrl+Alt+F`): słowa kluczowe wielkimi literami
-  i ponowne wcięcie zaznaczenia albo całego pliku (jedno „Cofnij”). Nazwy regionów, łańcuchy,
-  komentarze, `"symbole"`, `#zmienne` i pola struktur zostają bez zmian. Nazwy funkcji zostają,
-  jak są, chyba że włączysz `SCL_UPPERCASE_FUNCTIONS` w `src/scl-core.js` (potem `./build.sh`).
-* Wielkie litery podczas pisania: po wpisaniu spacji, `;`, `(`, `,`, `:`, `=` albo Enter
-  słowo kluczowe lub typ przed kursorem zamienia się na wielkie litery (`if` → `IF`, `int` → `INT`).
-  Wyłączenie: `SCL_AUTO_UPPERCASE = false` w `src/indent-tail.js`. Istniejący plik zamienisz
-  poleceniem Format SCL. Podświetlanie samo nie umie pokazać `Bool` jako `BOOL`, bo KSyntaxHighlighting
-  nie zmienia wielkości liter przy wyświetlaniu, stąd zmiana w tekście.
-* Typy wbudowane też zamieniane są na wielkie litery (`SCL_UPPERCASE_TYPES = true`).
-* Szerokość wcięcia i taby/spacje biorą się z ustawień Kate.
+* After `THEN`, `DO`, `OF`, `BEGIN`, `VAR…`, `STRUCT`, `REGION` the next line is indented;
+  `END_…`, `ELSE`, `ELSIF`, `UNTIL` are dedented as soon as they are typed.
+* A multi-line IF/WHILE condition gets +1 level, and `THEN`/`DO` on its own line returns to the IF level.
+* Call parameters on following lines are aligned to the first parameter after `(`.
+* Inside CASE, labels are 1 level deeper and statements 2 levels deeper.
+* **Tools → Scripts → SCL → Format SCL** (`Ctrl+Alt+F`): uppercase keywords and re-indent the
+  selection or the whole file (a single Undo). Region names, strings, comments, `"symbols"`,
+  `#variables` and struct fields are left unchanged. Function names are kept as they are unless
+  you enable `SCL_UPPERCASE_FUNCTIONS` in `src/scl-core.js` (then run `./build.sh`).
+* Uppercase while typing: after a space, `;`, `(`, `,`, `:`, `=` or Enter, the keyword or type
+  before the cursor is converted to uppercase (`if` → `IF`, `int` → `INT`).
+  To disable: `SCL_AUTO_UPPERCASE = false` in `src/indent-tail.js`. Convert an existing file with
+  the Format SCL command. Highlighting alone can't display `Bool` as `BOOL`, because
+  KSyntaxHighlighting doesn't change letter case when rendering, hence the change in the text.
+* Built-in types are converted to uppercase as well (`SCL_UPPERCASE_TYPES = true`).
+* Indent width and tabs/spaces come from Kate's settings.
 
-## 3. Sprawdzanie składni (plugin Kate i `scl-lint`)
+## 3. Syntax checking (Kate plugin and `scl-lint`)
 
-Sprawdzanie odbywa się pół sekundy po każdej zmianie. Błędy są podkreślone falką (czerwoną dla
-błędów, pomarańczową dla ostrzeżeń), mają ikonę na marginesie i dymek po najechaniu myszą.
-Pełna lista jest w panelu **SCL Problems** na dole okna (kliknięcie przenosi do linii).
+Checking runs half a second after each change. Problems are underlined with a squiggle (red for
+errors, orange for warnings), get an icon in the margin and a tooltip on hover.
+The full list is in the **SCL Problems** panel at the bottom of the window (click to jump to the line).
 
-Błędy:
-* niesparowane / pomylone bloki: `IF` bez `END_IF`, `END_FOR` zamykające `IF`, `FUNCTION_BLOCK`
-  zamknięte `END_FUNCTION`, brak `END_VAR`, `END_STRUCT`, `END_REGION`, `END_REPEAT`…
-* brak `THEN`, `DO`, `OF`, `UNTIL`, `BEGIN`;
-* brak `;` (między instrukcjami, przed `END_IF`/`ELSE`, po `END_IF`/`END_FOR`/…, w deklaracjach);
-* niezamknięte nawiasy, łańcuchy, komentarze `(* *)` i atrybuty `{ }`;
-* instrukcje przed `BEGIN` albo poza blokiem.
+Errors:
+* unmatched / mismatched blocks: `IF` without `END_IF`, `END_FOR` closing an `IF`, `FUNCTION_BLOCK`
+  closed by `END_FUNCTION`, missing `END_VAR`, `END_STRUCT`, `END_REGION`, `END_REPEAT`…
+* missing `THEN`, `DO`, `OF`, `UNTIL`, `BEGIN`;
+* missing `;` (between statements, before `END_IF`/`ELSE`, after `END_IF`/`END_FOR`/…, in declarations);
+* unclosed parentheses, strings, `(* *)` comments and `{ }` attributes;
+* statements before `BEGIN` or outside a block.
 
-Ostrzeżenia:
-* `#zmienna` niezadeklarowana w sekcjach VAR bloku (z podpowiedzią „did you mean …”);
-* identyfikator bez `#` (styl v5), który nie jest zadeklarowany, ale jest bardzo podobny do
-  zadeklarowanej zmiennej (literówka). Symbole globalne `"…"` nie są sprawdzane.
+Warnings:
+* `#variable` not declared in the block's VAR sections (with a "did you mean …" hint);
+* an identifier without `#` (v5 style) that is not declared but is very similar to a declared
+  variable (a typo). Global `"…"` symbols are not checked.
 
-Z wiersza poleceń:
+From the command line:
 
-    scl-lint plik.scl        # plik:linia:kolumna: error: komunikat
+    scl-lint file.scl        # file:line:column: error: message
 
-## Testy
+## Tests
 
-    ctest --test-dir build                                   # parser C++ (45 przypadków)
+    ctest --test-dir build                                   # C++ parser (45 cases)
     node tools/test-kate-glue.js tests/samples/*.scl tests/v5/*.scl
-    node tools/sclfmt.js plik.scl                            # podgląd formatowania
+    node tools/sclfmt.js file.scl                            # formatting preview
 
-`tests/samples` to pliki z TIA Portal; `tests/v5/FB_Motor_v5.scl` to syntetyczny przykład w stylu v5.
+`tests/samples` are files from TIA Portal; `tests/v5/FB_Motor_v5.scl` is a synthetic v5-style example.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
