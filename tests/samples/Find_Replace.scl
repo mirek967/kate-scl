@@ -1,0 +1,32 @@
+FUNCTION "Find_Replace" : Void
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Mirek_Mieszczak
+FAMILY : AVI_1500
+NAME : '001_General'
+VERSION : 1.0
+   VAR_INPUT 
+      Find : String;   // String value that have to be replaced
+      Replace : String;   // String value, that have to be put on place of find string
+   END_VAR
+
+   VAR_IN_OUT 
+      Src_String : String;   // String on which the search replace function should be performed
+   END_VAR
+
+   VAR_TEMP 
+      TI_position : Int;   // Actual position of found search string
+      Ti_lenReplace : Int;   // Length of string, that have to be stored in original string
+   END_VAR
+
+
+BEGIN
+	#Ti_lenReplace := LEN(#Replace);
+	#TI_position := FIND(IN1 := #Src_String, IN2 := #Find);
+	WHILE #TI_position <> 0 DO
+	    // Statement section WHILE
+	    #Src_String := REPLACE(IN1 := #Src_String, IN2 := #Replace, L := #Ti_lenReplace, P := #TI_position);
+	    #TI_position := FIND(IN1 := #Src_String, IN2 := #Find);
+	END_WHILE;
+	
+END_FUNCTION
+

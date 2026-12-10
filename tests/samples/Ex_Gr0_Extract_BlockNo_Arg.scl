@@ -1,0 +1,57 @@
+FUNCTION "Ex_Gr0_Extract_BlockNo_Arg" : Bool
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      Iusi_Work_Area : USInt;   // Area Number for debugging purposes
+      Iusi_Pending_BlockNo : USInt;   // Pending executor block that is being processed
+      Iusi_Argument_No : USInt;   // Argument Number for debugging purposes
+      Iu_Argument_Data : "1301_Stack_Argument";   // Argument data to get extracted
+      Iu_Area_Pointers : "4001_Area_Pointers";   // Pointers associated with that work area
+   END_VAR
+
+   VAR_OUTPUT 
+      Qusi_TargetBlockNo : USInt;   // Target Executor block Number
+   END_VAR
+
+   VAR_TEMP 
+      Ti_Status : Int;
+      Tv_Ptr_File_Data_Area : Variant;
+      Tc_Result : Char;
+      Tb_Result : Byte;
+   END_VAR
+
+
+BEGIN
+	//Function have to extract value of Block Number for jump ooperations
+	CASE #Iu_Argument_Data.Argument_Type OF
+	    "Cui_ExArg_Grp0_Const_JmpBlock":
+	        REGION Argument is defined as string constant
+	            IF #Iu_Argument_Data.Argument_Value_Bool THEN
+	                #Qusi_TargetBlockNo := INT_TO_USINT(USINT_TO_INT(#Iusi_Pending_BlockNo) + DINT_TO_INT(#Iu_Argument_Data.Argument_Value_Num));
+	            ELSE
+	                #Qusi_TargetBlockNo := DINT_TO_USINT(#Iu_Argument_Data.Argument_Value_Num);
+	            END_IF;
+	            #Ex_Gr0_Extract_BlockNo_Arg := FALSE;
+	        END_REGION
+	    ELSE
+	        REGION Unsupported argument type
+	            "PMC_Set_Dynamic_MSG"(Iusi_MessageType := "Cusi_PMC_BM_MsgType_Warning",
+	                                  Iusi_Message_Group := "Cusi_PMC_BM_MsgGroup_AreaX" + #Iusi_Work_Area,
+	                                  Iusi_Message_Subgroup := "Cusi_PMC_BM_WrnArea_Exec",
+	                                  Iui_Message_No := "Cui_Ex_Msg_061_UnsupCmdArg1" + #Iusi_Argument_No - 1);
+	            
+	            "MQTT_Store_Message"(Iusi_WorkAreaNo := #Iusi_Work_Area,
+	                                 Iusi_MessageType := "Cusi_PMC_BM_MsgType_Warning",
+	                                 Iusi_Message_Group := "Cusi_PMC_BM_MsgGroup_AreaX" + #Iusi_Work_Area,
+	                                 Iusi_Message_SubGroup := "Cusi_PMC_BM_WrnArea_Exec",
+	                                 Iui_Message_No := "Cui_Ex_Msg_061_UnsupCmdArg1" + #Iusi_Argument_No - 1,
+	                                 Isw_BlockName:=GetBlockName(32));
+	            #Ex_Gr0_Extract_BlockNo_Arg := TRUE;
+	            #Qusi_TargetBlockNo := #Iusi_Pending_BlockNo;
+	            
+	        END_REGION
+	END_CASE;
+	
+	
+END_FUNCTION
+

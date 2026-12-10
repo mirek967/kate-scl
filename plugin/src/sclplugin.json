@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Mirek" } ],
+        "Category": "Editor",
+        "Description": "Syntax checking for Siemens SCL sources (TIA Portal and STEP 7 v5.x)",
+        "Description[pl]": "Sprawdzanie składni źródeł Siemens SCL (TIA Portal i STEP 7 v5.x)",
+        "Icon": "dialog-warning",
+        "License": "MIT",
+        "Name": "SCL Checker",
+        "Name[pl]": "Sprawdzanie SCL",
+        "Version": "0.1"
+    }
+}

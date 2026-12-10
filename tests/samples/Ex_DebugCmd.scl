@@ -1,0 +1,94 @@
+FUNCTION "Ex_DebugCmd" : String
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      Ix_PrintCmd : Bool;
+      Ida_PendingDB : DB_ANY;
+      Idi_CmdIndex : USInt;
+      Iu_CmdBlk : "3101_Task_List_Entry";
+   END_VAR
+
+   VAR_TEMP 
+      Ts_DBNo : String[5];
+      Ts_Index : String[5];
+      Ti_Pos : UInt;
+      Ts_Cmd : String[32];
+      Ts_Arg1 : String;
+      Ts_Arg2 : String;
+      Ts_Arg3 : String;
+   END_VAR
+
+
+BEGIN
+	REGION Get Pending DB No
+	    #Ti_Pos := 1;
+	    VAL_STRG(IN := DB_ANY_TO_UINT(#Ida_PendingDB),
+	             SIZE := 5,
+	             PREC := 0,
+	             FORMAT := w#16#0,
+	             P := #Ti_Pos,
+	             OUT => #Ts_DBNo);
+	END_REGION
+	REGION Get Index of command
+	    #Ti_Pos := 1;
+	    VAL_STRG(IN := #Idi_CmdIndex,
+	             SIZE := 5,
+	             PREC := 0,
+	             FORMAT := w#16#0,
+	             P := #Ti_Pos,
+	             OUT => #Ts_Index);
+	END_REGION
+	
+	REGION Retreive command name
+	    IF #Ix_PrintCmd THEN
+	        #Ts_Cmd := "3100_ExecutorCmdInfo".Cmd[#Iu_CmdBlk.Task_Data.Block_command];
+	        IF LEN(#Ts_Cmd) = 0 THEN
+	            #Ts_Cmd := CONCAT(IN1 := 'cmd(', IN2 := UINT_TO_STRING(#Iu_CmdBlk.Task_Data.Block_command), IN3 := ')');
+	        END_IF;
+	        #Ts_Cmd := LEFT(IN := CONCAT(IN1 := #Ts_Cmd, IN2 := "Cs_254_Spaces"), L := 31);
+	        #Ts_Cmd := CONCAT(IN1 := #Ts_Cmd, IN2 := '/ ');
+	    ELSE
+	        #Ts_Cmd := LEFT(IN := "Cs_254_Spaces", L := 31);
+	        #Ts_Cmd := CONCAT(IN1 := #Ts_Cmd, IN2 := '/ ');
+	    END_IF;
+	END_REGION
+	
+	REGION retreive argument 1
+	    #Ts_Arg3 := "Ex_DebugArg"(#Iu_CmdBlk.Task_Data.Arguments.Dest_Arg);
+	    IF #Ts_Arg3 = 'None()' THEN
+	        #Ts_Arg3 := '';
+	    ELSE
+	        #Ts_Arg3 := CONCAT(IN1 := '/',
+	                           IN2 := #Ts_Arg3);
+	    END_IF;
+	    
+	    #Ts_Arg2 := "Ex_DebugArg"(#Iu_CmdBlk.Task_Data.Arguments.Arg_2);
+	    IF LEN(#Ts_Arg3) = 0 AND #Ts_Arg2 = 'None()' THEN
+	        #Ts_Arg2 := '';
+	    ELSE
+	        #Ts_Arg2 := CONCAT(IN1 := '/',
+	                           IN2 := #Ts_Arg2);
+	    END_IF;
+	    
+	    #Ts_Arg1 := "Ex_DebugArg"(Iu_Argument:=#Iu_CmdBlk.Task_Data.Arguments.Arg_1);
+	    IF LEN(#Ts_Arg2) = 0 AND #Ts_Arg1 = 'None()' THEN
+	        #Ts_Arg1 := '';
+	    END_IF;
+	END_REGION
+	
+	
+	
+	#Ex_DebugCmd := CONCAT(IN1 := 'Cmd',
+	                       IN2 := #Ts_DBNo,
+	                       IN3 := '/',
+	                       IN4 := #Ts_Index,
+	                       IN5 := '/ ',
+	                       IN6 := #Ts_Cmd,
+	                       IN7 := #Ts_Arg1,
+	                       IN8 := #Ts_Arg2,
+	                       IN9 := #Ts_Arg3
+	);
+	
+	
+END_FUNCTION
+

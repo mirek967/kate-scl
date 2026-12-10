@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+  Siemens SCL (Structured Control Language) syntax definition for KSyntaxHighlighting.
+  Covers both dialects:
+    * TIA Portal SCL  (S7-1200/1500: #locals, "globals", REGION, REF_TO, ?=, ^, attributes)
+    * STEP 7 v5.x SCL (S7-300/400: bare locals, CONST/LABEL sections, absolute addresses)
+  SPDX-License-Identifier: MIT
+-->
+<language name="SCL (Siemens)" section="Sources" version="2" kateversion="5.79"
+          extensions="*.scl;*.SCL;*.udt;*.UDT" mimetype="text/x-scl"
+          casesensitive="0" indenter="scl"
+          author="Mirek" license="MIT">
+  <highlighting>
+
+    <!-- Control flow -->
+    <list name="controlflow">
+      <item>THEN</item>
+      <item>ELSIF</item>
+      <item>ELSE</item>
+      <item>OF</item>
+      <item>TO</item>
+      <item>BY</item>
+      <item>DO</item>
+      <item>UNTIL</item>
+      <item>EXIT</item>
+      <item>CONTINUE</item>
+      <item>RETURN</item>
+      <item>GOTO</item>
+    </list>
+
+    <!-- Other reserved words -->
+    <list name="keywords">
+      <item>BEGIN</item>
+      <item>AND</item>
+      <item>OR</item>
+      <item>XOR</item>
+      <item>NOT</item>
+      <item>MOD</item>
+      <item>ARRAY</item>
+      <item>REF_TO</item>
+      <item>REF</item>
+      <item>CONSTANT</item>
+      <item>RETAIN</item>
+      <item>NON_RETAIN</item>
+      <item>DB_SPECIFIC</item>
+      <item>AT</item>
+    </list>
+
+    <!-- Block header properties -->
+    <list name="header">
+      <item>TITLE</item>
+      <item>VERSION</item>
+      <item>AUTHOR</item>
+      <item>FAMILY</item>
+      <item>NAME</item>
+      <item>KNOW_HOW_PROTECT</item>
+      <item>CODE_VERSION1</item>
+      <item>UNLINKED</item>
+      <item>READ_ONLY</item>
+    </list>
+
+    <list name="constants">
+      <item>TRUE</item>
+      <item>FALSE</item>
+      <item>NULL</item>
+      <item>EN</item>
+      <item>ENO</item>
+      <item>OK</item>
+    </list>
+
+    <list name="types">
+      <!-- elementary -->
+      <item>BOOL</item>
+      <item>BYTE</item>
+      <item>WORD</item>
+      <item>DWORD</item>
+      <item>LWORD</item>
+      <item>SINT</item>
+      <item>INT</item>
+      <item>DINT</item>
+      <item>LINT</item>
+      <item>USINT</item>
+      <item>UINT</item>
+      <item>UDINT</item>
+      <item>ULINT</item>
+      <item>REAL</item>
+      <item>LREAL</item>
+      <item>CHAR</item>
+      <item>WCHAR</item>
+      <item>STRING</item>
+      <item>WSTRING</item>
+      <!-- time / date -->
+      <item>TIME</item>
+      <item>LTIME</item>
+      <item>S5TIME</item>
+      <item>DATE</item>
+      <item>TIME_OF_DAY</item>
+      <item>TOD</item>
+      <item>LTOD</item>
+      <item>LTIME_OF_DAY</item>
+      <item>DATE_AND_TIME</item>
+      <item>DT</item>
+      <item>LDT</item>
+      <item>DTL</item>
+      <!-- parameter / pointer types -->
+      <item>TIMER</item>
+      <item>COUNTER</item>
+      <item>ANY</item>
+      <item>POINTER</item>
+      <item>VARIANT</item>
+      <item>VOID</item>
+      <item>BLOCK_FB</item>
+      <item>BLOCK_FC</item>
+      <item>BLOCK_DB</item>
+      <item>BLOCK_SDB</item>
+      <item>DB_ANY</item>
+      <item>DB_WWW</item>
+      <item>DB_DYN</item>
+      <item>OB_ANY</item>
+      <item>OB_ATT</item>
+      <item>OB_CYCLIC</item>
+      <item>OB_DELAY</item>
+      <item>OB_TOD</item>
+      <item>OB_TIMEERROR</item>
+      <item>OB_DIAG</item>
+      <item>OB_PCYCLE</item>
+      <item>OB_HWINT</item>
+      <item>OB_STARTUP</item>
+      <item>EVENT_ANY</item>
+      <item>EVENT_ATT</item>
+      <item>EVENT_HWINT</item>
+      <item>HW_ANY</item>
+      <item>HW_IO</item>
+      <item>HW_DEVICE</item>
+      <item>HW_DPMASTER</item>
+      <item>HW_DPSLAVE</item>
+      <item>HW_SUBMODULE</item>
+      <item>HW_MODULE</item>
+      <item>HW_INTERFACE</item>
+      <item>HW_IEPORT</item>
+      <item>HW_HSC</item>
+      <item>HW_PWM</item>
+      <item>HW_PTO</item>
+      <item>HW_IOSYSTEM</item>
+      <item>PORT</item>
+      <item>RTM</item>
+      <item>PIP</item>
+      <item>CONN_ANY</item>
+      <item>CONN_PRG</item>
+      <item>CONN_OUC</item>
+      <item>CONN_R_ID</item>
+      <item>AOM_IDENT</item>
+      <item>AOM_AID</item>
+      <item>DB_IDENT</item>
+      <!-- system data types / standard FBs -->
+      <item>IEC_TIMER</item>
+      <item>IEC_LTIMER</item>
+      <item>IEC_COUNTER</item>
+      <item>IEC_SCOUNTER</item>
+      <item>IEC_DCOUNTER</item>
+      <item>IEC_LCOUNTER</item>
+      <item>IEC_UCOUNTER</item>
+      <item>IEC_USCOUNTER</item>
+      <item>IEC_UDCOUNTER</item>
+      <item>IEC_ULCOUNTER</item>
+      <item>TON</item>
+      <item>TOF</item>
+      <item>TP</item>
+      <item>TONR</item>
+      <item>TON_TIME</item>
+      <item>TOF_TIME</item>
+      <item>TP_TIME</item>
+      <item>TONR_TIME</item>
+      <item>TON_LTIME</item>
+      <item>TOF_LTIME</item>
+      <item>TP_LTIME</item>
+      <item>TONR_LTIME</item>
+      <item>CTU</item>
+      <item>CTD</item>
+      <item>CTUD</item>
+      <item>R_TRIG</item>
+      <item>F_TRIG</item>
+      <item>ErrorStruct</item>
+      <item>TADDR_Param</item>
+      <item>TCON_Param</item>
+      <item>TCON_IP_v4</item>
+      <item>TCON_IP_V6</item>
+      <item>TCON_IP_RFC</item>
+      <item>TCON_QDN</item>
+      <item>NREF</item>
+      <item>CREF</item>
+      <item>GEOADDR</item>
+      <item>ResolvedSymbol</item>
+    </list>
+
+    <list name="functions">
+      <!-- math -->
+      <item>ABS</item>
+      <item>SQR</item>
+      <item>SQRT</item>
+      <item>EXP</item>
+      <item>EXPT</item>
+      <item>LN</item>
+      <item>LOG</item>
+      <item>SIN</item>
+      <item>COS</item>
+      <item>TAN</item>
+      <item>ASIN</item>
+      <item>ACOS</item>
+      <item>ATAN</item>
+      <item>FRAC</item>
+      <item>TRUNC</item>
+      <item>ROUND</item>
+      <item>CEIL</item>
+      <item>FLOOR</item>
+      <item>NEG</item>
+      <item>INC</item>
+      <item>DEC</item>
+      <item>MIN</item>
+      <item>MAX</item>
+      <item>LIMIT</item>
+      <item>SEL</item>
+      <item>MUX</item>
+      <item>DEMUX</item>
+      <item>NORM_X</item>
+      <item>SCALE_X</item>
+      <item>SCALE</item>
+      <item>UNSCALE</item>
+      <item>CALCULATE</item>
+      <!-- bit / word -->
+      <item>SHL</item>
+      <item>SHR</item>
+      <item>ROL</item>
+      <item>ROR</item>
+      <item>SWAP</item>
+      <item>ENCO</item>
+      <item>DECO</item>
+      <item>SEG</item>
+      <item>BCDCPL</item>
+      <item>BITSUM</item>
+      <!-- strings -->
+      <item>LEN</item>
+      <item>CONCAT</item>
+      <item>LEFT</item>
+      <item>RIGHT</item>
+      <item>MID</item>
+      <item>INSERT</item>
+      <item>DELETE</item>
+      <item>REPLACE</item>
+      <item>FIND</item>
+      <item>MAX_LEN</item>
+      <item>JOIN</item>
+      <item>SPLIT</item>
+      <item>VAL_STRG</item>
+      <item>STRG_VAL</item>
+      <item>S_CONV</item>
+      <item>S_MOVE</item>
+      <item>S_COMP</item>
+      <item>Chars_TO_Strg</item>
+      <item>Strg_TO_Chars</item>
+      <item>ATH</item>
+      <item>HTA</item>
+      <item>CONVERT</item>
+      <!-- move / memory -->
+      <item>MOVE</item>
+      <item>MOVE_BLK</item>
+      <item>MOVE_BLK_VARIANT</item>
+      <item>UMOVE_BLK</item>
+      <item>FILL_BLK</item>
+      <item>UFILL_BLK</item>
+      <item>BLKMOV</item>
+      <item>UBLKMOV</item>
+      <item>FILL</item>
+      <item>Serialize</item>
+      <item>Deserialize</item>
+      <item>PEEK</item>
+      <item>PEEK_BOOL</item>
+      <item>POKE</item>
+      <item>POKE_BOOL</item>
+      <item>POKE_BLK</item>
+      <item>READ_BIG</item>
+      <item>READ_LITTLE</item>
+      <item>WRITE_BIG</item>
+      <item>WRITE_LITTLE</item>
+      <item>SCATTER</item>
+      <item>SCATTER_BLK</item>
+      <item>GATHER</item>
+      <item>GATHER_BLK</item>
+      <!-- variant / array DB -->
+      <item>TypeOf</item>
+      <item>TypeOfElements</item>
+      <item>TypeOfDB</item>
+      <item>IS_ARRAY</item>
+      <item>IS_NULL</item>
+      <item>NOT_NULL</item>
+      <item>CountOfElements</item>
+      <item>LOWER_BOUND</item>
+      <item>UPPER_BOUND</item>
+      <item>ReadFromArrayDB</item>
+      <item>WriteToArrayDB</item>
+      <item>ReadFromArrayDBL</item>
+      <item>WriteToArrayDBL</item>
+      <item>VariantGet</item>
+      <item>VariantPut</item>
+      <item>CREATE_DB</item>
+      <item>DELETE_DB</item>
+      <item>READ_DBL</item>
+      <item>WRIT_DBL</item>
+      <item>ATTR_DB</item>
+      <!-- program control / diagnostics -->
+      <item>GetBlockName</item>
+      <item>GetInstanceName</item>
+      <item>GetInstancePath</item>
+      <item>GetBlockPath</item>
+      <item>GetSymbolName</item>
+      <item>GetSymbolPath</item>
+      <item>GET_ERROR</item>
+      <item>GET_ERR_ID</item>
+      <item>RUNTIME</item>
+      <item>RE_TRIGR</item>
+      <item>STP</item>
+      <item>INIT_RD</item>
+      <item>WAIT</item>
+      <item>GEN_DIAG</item>
+      <item>Gen_UsrMsg</item>
+      <item>RALRM</item>
+      <item>RD_SINFO</item>
+      <item>LED</item>
+      <item>Get_IM_Data</item>
+      <item>Get_Name</item>
+      <item>GetStationInfo</item>
+      <item>DeviceStates</item>
+      <item>ModuleStates</item>
+      <item>GET_DIAG</item>
+      <!-- time -->
+      <item>T_ADD</item>
+      <item>T_SUB</item>
+      <item>T_DIFF</item>
+      <item>T_COMBINE</item>
+      <item>T_CONV</item>
+      <item>RD_SYS_T</item>
+      <item>WR_SYS_T</item>
+      <item>RD_LOC_T</item>
+      <item>WR_LOC_T</item>
+      <item>SET_TIMEZONE</item>
+      <item>SET_TINTL</item>
+      <item>CAN_TINT</item>
+      <item>ACT_TINT</item>
+      <item>QRY_TINT</item>
+      <item>SRT_DINT</item>
+      <item>CAN_DINT</item>
+      <item>QRY_DINT</item>
+      <item>ATTACH</item>
+      <item>DETACH</item>
+      <item>DIS_AIRT</item>
+      <item>EN_AIRT</item>
+      <!-- I/O, records -->
+      <item>RDREC</item>
+      <item>WRREC</item>
+      <item>RD_REC</item>
+      <item>WR_REC</item>
+      <item>DPRD_DAT</item>
+      <item>DPWR_DAT</item>
+      <item>GETIO</item>
+      <item>SETIO</item>
+      <item>GETIO_PART</item>
+      <item>SETIO_PART</item>
+      <item>DPNRM_DG</item>
+      <item>RD_ADDR</item>
+      <item>LOG2GEO</item>
+      <item>GEO2LOG</item>
+      <item>LOG2MOD</item>
+      <item>IO2MOD</item>
+      <item>D_ACT_DP</item>
+      <!-- communication -->
+      <item>TSEND</item>
+      <item>TRCV</item>
+      <item>TCON</item>
+      <item>TDISCON</item>
+      <item>TSEND_C</item>
+      <item>TRCV_C</item>
+      <item>TUSEND</item>
+      <item>TURCV</item>
+      <item>T_RESET</item>
+      <item>T_DIAG</item>
+      <item>PUT</item>
+      <item>GET</item>
+      <item>BSEND</item>
+      <item>BRCV</item>
+      <item>USEND</item>
+      <item>URCV</item>
+      <!-- STEP 7 v5 standard library (SFC/SFB) and S5 timers/counters -->
+      <item>S_PULSE</item>
+      <item>S_PEXT</item>
+      <item>S_ODT</item>
+      <item>S_ODTS</item>
+      <item>S_OFFDT</item>
+      <item>S_CU</item>
+      <item>S_CD</item>
+      <item>S_CUD</item>
+      <item>SFC20</item>
+      <item>SFC21</item>
+      <item>SFC22</item>
+      <item>SFC23</item>
+      <item>SFC24</item>
+      <item>SFC51</item>
+      <item>SFC58</item>
+      <item>SFC59</item>
+      <!-- from TIA Portal V21 SCL reference -->
+      <item>DCAT</item>
+      <item>DRUM</item>
+      <item>ENDIS_PW</item>
+      <item>IMC</item>
+      <item>LEAD_LAG</item>
+      <item>MCAT</item>
+      <item>SMC</item>
+      <item>PRESET_TIMER</item>
+      <item>RESET_TIMER</item>
+      <item>MoveFromResolvedSymbol</item>
+      <item>MoveToResolvedSymbol</item>
+      <item>MoveResolvedSymbolsFromBuffer</item>
+      <item>MoveResolvedSymbolsToBuffer</item>
+      <item>ResolveSymbols</item>
+      <item>BLOCK_DB_TO_WORD</item>
+      <item>WORD_TO_BLOCK_DB</item>
+    </list>
+
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectSpaces/>
+
+        <!-- comments -->
+        <Detect2Chars attribute="Comment" context="LineComment" char="/" char1="/"/>
+        <Detect2Chars attribute="Comment" context="BlockComment" char="(" char1="*" beginRegion="Comment"/>
+        <Detect2Chars attribute="Comment" context="CBlockComment" char="/" char1="*" beginRegion="Comment"/>
+
+        <!-- attributes / pragmas: { S7_Optimized_Access := 'TRUE' } -->
+        <DetectChar attribute="Attribute" context="Attribute" char="{"/>
+
+        <!-- strings and symbols -->
+        <DetectChar attribute="String" context="String" char="'"/>
+        <RegExpr attribute="Function Call" context="#stay" String="&quot;[^&quot;]*&quot;(?=\s*\()"/>
+        <DetectChar attribute="Global Symbol" context="GlobalSymbol" char="&quot;"/>
+
+        <!-- FB instance call: #Instance(...) -->
+        <RegExpr attribute="Function Call" context="#stay" String="#[A-Za-z_][A-Za-z0-9_]*(?=\s*\()"/>
+        <!-- TIA Portal locals: #Name -->
+        <RegExpr attribute="Local Variable" context="#stay" String="#[A-Za-z_][A-Za-z0-9_]*"/>
+        <!-- structure members: .Name (must not be read as keywords) -->
+        <RegExpr attribute="Normal Text" context="#stay" String="\.[A-Za-z_][A-Za-z0-9_]*"/>
+
+        <!-- typed and based literals -->
+        <RegExpr attribute="Typed Literal" context="String" insensitive="true"
+                 String="\b(?:STRING|WSTRING|CHAR|WCHAR)#'"/>
+        <RegExpr attribute="Time Literal" context="#stay" insensitive="true"
+                 String="\b(?:T|TIME|LT|LTIME|S5T|S5TIME)#-?(?:[0-9_.]+(?:D|H|MS|M|S|US|NS))+\b"/>
+        <RegExpr attribute="Time Literal" context="#stay" insensitive="true"
+                 String="\b(?:D|DATE)#[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}\b"/>
+        <RegExpr attribute="Time Literal" context="#stay" insensitive="true"
+                 String="\b(?:TOD|TIME_OF_DAY|LTOD|LTIME_OF_DAY)#[0-9]{1,2}:[0-9]{1,2}(?::[0-9]{1,2}(?:\.[0-9]+)?)?"/>
+        <RegExpr attribute="Time Literal" context="#stay" insensitive="true"
+                 String="\b(?:DT|DATE_AND_TIME|LDT)#[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}-[0-9]{1,2}:[0-9]{1,2}(?::[0-9]{1,2}(?:\.[0-9]+)?)?"/>
+        <RegExpr attribute="Typed Literal" context="#stay" insensitive="true"
+                 String="\b(?:(?:B|W|DW|LW|BYTE|WORD|DWORD|LWORD|SINT|INT|DINT|LINT|USINT|UINT|UDINT|ULINT)#)?(?:2#[01_]+|8#[0-7_]+|16#[0-9A-F_]+)\b"/>
+        <RegExpr attribute="Typed Literal" context="#stay" insensitive="true"
+                 String="\b(?:SINT|INT|DINT|LINT|USINT|UINT|UDINT|ULINT|REAL|LREAL)#[+-]?[0-9_]+(?:\.[0-9_]+)?(?:E[+-]?[0-9]+)?\b"/>
+        <RegExpr attribute="Typed Literal" context="#stay" insensitive="true"
+                 String="\bBOOL#(?:TRUE|FALSE|0|1)\b"/>
+        <RegExpr attribute="Typed Literal" context="#stay" insensitive="true"
+                 String="\b(?:C#[0-9]+|B#\([0-9]+,\s*[0-9]+\)|P#\S+)"/>
+
+        <!-- absolute addresses (mainly STEP 7 v5): %I0.0, M10.1, MW20, DB10.DBX2.3, PIW256, T5, Z3 -->
+        <RegExpr attribute="Absolute Address" context="#stay" insensitive="true"
+                 String="%?\b(?:DB[0-9]+\.DB[XBWD][0-9]+(?:\.[0-7])?|DI[XBWD][0-9]+(?:\.[0-7])?|P[IQEA][BWD][0-9]+|[IQEAM](?:[BWD][0-9]+|X?[0-9]+\.[0-7]))\b"/>
+        <RegExpr attribute="Absolute Address" context="#stay"
+                 String="%?\b(?:DB|FB|FC|SFB|SFC|UDT|OB|T|C|Z)[0-9]+\b"/>
+
+        <!-- numbers -->
+        <RegExpr attribute="Float" context="#stay" String="\b[0-9][0-9_]*(?:\.[0-9][0-9_]*(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)\b"/>
+        <Int attribute="Decimal" context="#stay"/>
+
+        <!-- REGION name ... END_REGION -->
+        <WordDetect attribute="Region Marker" context="RegionName" String="REGION" insensitive="true" beginRegion="Region"/>
+        <WordDetect attribute="Region Marker" context="#stay" String="END_REGION" insensitive="true" endRegion="Region"/>
+
+        <!-- block structure (folding) -->
+        <WordDetect attribute="Block" context="#stay" String="FUNCTION_BLOCK" insensitive="true" beginRegion="Block"/>
+        <WordDetect attribute="Block" context="#stay" String="END_FUNCTION_BLOCK" insensitive="true" endRegion="Block"/>
+        <WordDetect attribute="Block" context="#stay" String="FUNCTION" insensitive="true" beginRegion="Block"/>
+        <WordDetect attribute="Block" context="#stay" String="END_FUNCTION" insensitive="true" endRegion="Block"/>
+        <WordDetect attribute="Block" context="#stay" String="ORGANIZATION_BLOCK" insensitive="true" beginRegion="Block"/>
+        <WordDetect attribute="Block" context="#stay" String="END_ORGANIZATION_BLOCK" insensitive="true" endRegion="Block"/>
+        <WordDetect attribute="Block" context="#stay" String="DATA_BLOCK" insensitive="true" beginRegion="Block"/>
+        <WordDetect attribute="Block" context="#stay" String="END_DATA_BLOCK" insensitive="true" endRegion="Block"/>
+        <WordDetect attribute="Block" context="#stay" String="TYPE" insensitive="true" beginRegion="Block"/>
+        <WordDetect attribute="Block" context="#stay" String="END_TYPE" insensitive="true" endRegion="Block"/>
+
+        <RegExpr attribute="Keyword" context="#stay" insensitive="true" beginRegion="Var"
+                 String="\bVAR(?:_INPUT|_OUTPUT|_IN_OUT|_TEMP|_STAT|_GLOBAL|_EXTERNAL)?\b"/>
+        <WordDetect attribute="Keyword" context="#stay" String="END_VAR" insensitive="true" endRegion="Var"/>
+        <WordDetect attribute="Keyword" context="#stay" String="STRUCT" insensitive="true" beginRegion="Struct"/>
+        <WordDetect attribute="Keyword" context="#stay" String="END_STRUCT" insensitive="true" endRegion="Struct"/>
+        <WordDetect attribute="Keyword" context="#stay" String="CONST" insensitive="true" beginRegion="Const"/>
+        <WordDetect attribute="Keyword" context="#stay" String="END_CONST" insensitive="true" endRegion="Const"/>
+        <WordDetect attribute="Keyword" context="#stay" String="LABEL" insensitive="true" beginRegion="Label"/>
+        <WordDetect attribute="Keyword" context="#stay" String="END_LABEL" insensitive="true" endRegion="Label"/>
+
+        <WordDetect attribute="Control Flow" context="#stay" String="IF" insensitive="true" beginRegion="If"/>
+        <WordDetect attribute="Control Flow" context="#stay" String="END_IF" insensitive="true" endRegion="If"/>
+        <WordDetect attribute="Control Flow" context="#stay" String="CASE" insensitive="true" beginRegion="Case"/>
+        <WordDetect attribute="Control Flow" context="#stay" String="END_CASE" insensitive="true" endRegion="Case"/>
+        <WordDetect attribute="Control Flow" context="#stay" String="FOR" insensitive="true" beginRegion="For"/>
+        <WordDetect attribute="Control Flow" context="#stay" String="END_FOR" insensitive="true" endRegion="For"/>
+        <WordDetect attribute="Control Flow" context="#stay" String="WHILE" insensitive="true" beginRegion="While"/>
+        <WordDetect attribute="Control Flow" context="#stay" String="END_WHILE" insensitive="true" endRegion="While"/>
+        <WordDetect attribute="Control Flow" context="#stay" String="REPEAT" insensitive="true" beginRegion="Repeat"/>
+        <WordDetect attribute="Control Flow" context="#stay" String="END_REPEAT" insensitive="true" endRegion="Repeat"/>
+
+        <!-- word lists -->
+        <keyword attribute="Control Flow" context="#stay" String="controlflow"/>
+        <keyword attribute="Keyword" context="#stay" String="keywords"/>
+        <keyword attribute="Header" context="#stay" String="header"/>
+        <keyword attribute="Constant" context="#stay" String="constants"/>
+        <keyword attribute="Data Type" context="#stay" String="types"/>
+        <keyword attribute="Function Call" context="#stay" String="functions"/>
+        <!-- conversion functions: INT_TO_DINT, DB_ANY_TO_UINT, ... -->
+        <RegExpr attribute="Function Call" context="#stay" insensitive="true" String="\b[A-Z][A-Z0-9_]*_TO_[A-Z][A-Z0-9_]*\b"/>
+
+        <!-- any other call: Name(...) -->
+        <RegExpr attribute="Function Call" context="#stay" String="\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\()"/>
+
+        <!-- parenthesised expressions / call parameter lists -->
+        <DetectChar attribute="Operator" context="Parens" char="("/>
+
+        <!-- operators -->
+        <Detect2Chars attribute="Operator" context="#stay" char=":" char1="="/>
+        <Detect2Chars attribute="Operator" context="#stay" char="?" char1="="/>
+        <Detect2Chars attribute="Operator" context="#stay" char="=" char1="&gt;"/>
+        <Detect2Chars attribute="Operator" context="#stay" char="&lt;" char1="&gt;"/>
+        <Detect2Chars attribute="Operator" context="#stay" char="*" char1="*"/>
+        <AnyChar attribute="Operator" context="#stay" String="+-*/=&lt;&gt;&amp;^:;,.[]?)"/>
+      </context>
+
+      <!-- inside ( ... ): highlight formal parameter names in "IN1 := x, OUT => y" -->
+      <context name="Parens" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar attribute="Operator" context="#pop" char=")"/>
+        <RegExpr attribute="Parameter" context="#stay" String="\b[A-Za-z_][A-Za-z0-9_]*(?=\s*(?::=|=&gt;))"/>
+        <IncludeRules context="Normal"/>
+      </context>
+
+      <context name="RegionName" attribute="Region Name" lineEndContext="#pop">
+        <Detect2Chars attribute="Comment" context="#pop!LineComment" char="/" char1="/"/>
+      </context>
+
+      <context name="LineComment" attribute="Comment" lineEndContext="#pop">
+        <DetectSpaces/>
+        <IncludeRules context="##Comments"/>
+      </context>
+      <context name="BlockComment" attribute="Comment" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1=")" endRegion="Comment"/>
+        <IncludeRules context="##Comments"/>
+      </context>
+      <context name="CBlockComment" attribute="Comment" lineEndContext="#stay">
+        <DetectSpaces/>
+        <Detect2Chars attribute="Comment" context="#pop" char="*" char1="/" endRegion="Comment"/>
+        <IncludeRules context="##Comments"/>
+      </context>
+
+      <!-- 'string' with $-escapes: $$ $' $L $N $P $R $T $hh -->
+      <context name="String" attribute="String" lineEndContext="#pop">
+        <RegExpr attribute="String Escape" context="#stay" String="\$(?:[0-9A-Fa-f]{2}|[$'LlNnPpRrTt&quot;])"/>
+        <DetectChar attribute="String" context="#pop" char="'"/>
+      </context>
+
+      <context name="GlobalSymbol" attribute="Global Symbol" lineEndContext="#pop">
+        <DetectChar attribute="Global Symbol" context="#pop" char="&quot;"/>
+      </context>
+
+      <context name="Attribute" attribute="Attribute" lineEndContext="#stay">
+        <DetectChar attribute="Attribute" context="#pop" char="}"/>
+        <DetectChar attribute="String" context="String" char="'"/>
+        <Detect2Chars attribute="Operator" context="#stay" char=":" char1="="/>
+        <AnyChar attribute="Operator" context="#stay" String=";"/>
+      </context>
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text"      defStyleNum="dsNormal"        spellChecking="false"/>
+      <itemData name="Keyword"          defStyleNum="dsKeyword"       color="#000080" selColor="#ffffff" bold="true"       spellChecking="false"/>
+      <itemData name="Block"            defStyleNum="dsKeyword"       color="#000080" selColor="#ffffff" bold="true"       spellChecking="false"/>
+      <itemData name="Control Flow"     defStyleNum="dsControlFlow"   color="#000080" selColor="#ffffff" bold="true"   spellChecking="false"/>
+      <itemData name="Header"           defStyleNum="dsKeyword"       color="#000080" selColor="#ffffff" bold="true"  spellChecking="false"/>
+      <itemData name="Data Type"        defStyleNum="dsDataType"      color="#006400" selColor="#ffffff" bold="true"      spellChecking="false"/>
+      <itemData name="Constant"         defStyleNum="dsConstant"      spellChecking="false"/>
+      <itemData name="Local Variable"   defStyleNum="dsVariable"      spellChecking="false"/>
+      <itemData name="Global Symbol"    defStyleNum="dsExtension"     spellChecking="false"/>
+      <itemData name="Function Call"    defStyleNum="dsFunction"      color="#b000b0" selColor="#ffffff"     spellChecking="false"/>
+      <itemData name="Parameter"        defStyleNum="dsAttribute"     color="#006400" selColor="#ffffff" bold="false"     spellChecking="false"/>
+      <itemData name="Absolute Address" defStyleNum="dsSpecialString" spellChecking="false"/>
+      <itemData name="Decimal"          defStyleNum="dsDecVal"        spellChecking="false"/>
+      <itemData name="Float"            defStyleNum="dsFloat"         spellChecking="false"/>
+      <itemData name="Typed Literal"    defStyleNum="dsBaseN"         spellChecking="false"/>
+      <itemData name="Time Literal"     defStyleNum="dsBaseN"         spellChecking="false"/>
+      <itemData name="String"           defStyleNum="dsString"/>
+      <itemData name="String Escape"    defStyleNum="dsSpecialChar"   spellChecking="false"/>
+      <itemData name="Operator"         defStyleNum="dsOperator"      spellChecking="false"/>
+      <itemData name="Attribute"        defStyleNum="dsAttribute"     spellChecking="false"/>
+      <itemData name="Region Marker"    defStyleNum="dsRegionMarker"  bold="true"  spellChecking="false"/>
+      <itemData name="Region Name"      defStyleNum="dsRegionMarker"  italic="true"/>
+      <itemData name="Comment"          defStyleNum="dsComment"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="singleLine" start="//"/>
+      <comment name="multiLine" start="(*" end="*)" region="Comment"/>
+    </comments>
+    <keywords casesensitive="0"/>
+    <folding indentationsensitive="0"/>
+  </general>
+</language>

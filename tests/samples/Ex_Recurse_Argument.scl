@@ -1,0 +1,62 @@
+FUNCTION "Ex_Recurse_Argument" : "1301_Stack_Argument"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      Iu_Argument : "1301_Stack_Argument";
+      Ida_Pending_Stack_Buffer : DB_ANY;
+      Iusi_Count_recursions { S7_PredefinedAssignment := '2'; S7_HiddenAssignment := 'Hide'; S7_ShowAssignmentIfParamsNotIdentical := 'true'} : USInt;
+      Iusi_ArgumentNo : USInt;
+      Ix_Keep_StackBuffer : Bool;   // Don't extract value from last level of stack entry (necessary to process the entry)
+   END_VAR
+
+   VAR_TEMP 
+      Tusi_Counter : USInt;
+      Tu_Argument : "1301_Stack_Argument";
+      Tptr_Stack_Buffer : REF_TO "4301_Executor_Buffer";
+      Ti_status : Int;
+      Area_Index : UInt;
+   END_VAR
+
+
+BEGIN
+	REGION Get argument recursively
+	    #Tusi_Counter := #Iusi_Count_recursions;
+	    #Tu_Argument := #Iu_Argument;
+	    
+	    WHILE (#Tu_Argument.Argument_Type = "Cui_ExArg_Grp3_Stack_Buffer"
+	        OR #Tu_Argument.Argument_Type = "Cui_ExArg_Grp3_Other_Stack_Buffer")
+	        AND #Tusi_Counter > 0
+	    DO
+	        #Tusi_Counter -= 1;
+	        IF #Tu_Argument.Argument_Type = "Cui_ExArg_Grp3_Other_Stack_Buffer" THEN
+	            #Tptr_Stack_Buffer ?= DB_ANY_TO_VARIANT(in := #Tu_Argument.Area_DB, err => #Ti_status);
+	            #Tusi_Counter := 0;
+	        ELSE
+	            #Tptr_Stack_Buffer ?= DB_ANY_TO_VARIANT(in := #Ida_Pending_Stack_Buffer, err => #Ti_status);
+	        END_IF;
+	        IF #Tptr_Stack_Buffer <> NULL
+	            AND #Tu_Argument.Area_Index > 0
+	        THEN
+	            #Area_Index := #Tu_Argument.Area_Index;
+	            CASE #Area_Index OF
+	                "3401_Stk_Buf_Cmd_Args_Min_Index" .. "3401_Stk_Buf_Cmd_Args_Max_Index":
+	                    IF #Tptr_Stack_Buffer^.Buffer_Cmd_Arguments[#Tu_Argument.Area_Index].Argument_Type = "Cui_ExArg_Grp3_Stack_Buffer"
+	                        OR #Tptr_Stack_Buffer^.Buffer_Cmd_Arguments[#Tu_Argument.Area_Index].Argument_Type = "Cui_ExArg_Grp3_Other_Stack_Buffer"
+	                        OR ( #Iusi_ArgumentNo < 6 AND NOT #Ix_Keep_StackBuffer )
+	                    THEN
+	                        #Tu_Argument := #Tptr_Stack_Buffer^.Buffer_Cmd_Arguments[#Tu_Argument.Area_Index];
+	                    END_IF;
+	                END_CASE;
+	        END_IF;
+	    END_WHILE;
+	    //If count of recursions will not be finished, we get last checked argument value. 
+	    //After that in right command, we will get error of unsupported argument, which is fine
+	    //Important is, that arguments located in other area, should contain constant, or direct pointers, which can be
+	    //evaluated directly without usage of work area pointers
+	    #Ex_Recurse_Argument := #Tu_Argument;
+	END_REGION
+	
+	    
+	        
+END_FUNCTION
+

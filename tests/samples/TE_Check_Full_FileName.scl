@@ -1,0 +1,23 @@
+FUNCTION "TE_Check_Full_FileName" : Bool
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Mirek_Mieszczak
+FAMILY : AVI_1500
+NAME : '100_Terminal'
+VERSION : 1.0
+   VAR_IN_OUT 
+      IO_FileName : String;   // File Name to check
+   END_VAR
+
+   VAR CONSTANT 
+      CS_Spaces : String := '                                                                                                                                                                                                            ';
+      CS_Single_Space : String := ' ';
+   END_VAR
+
+
+BEGIN
+	//Concatente spaces into string value to fill it up to max len with spaces
+	#IO_FileName := CONCAT(IN1 := #IO_FileName, IN2 := #CS_Spaces);
+	//If there is space found inside strieng, then return true
+	#TE_Check_Full_FileName := #IO_FileName[1] <> ' ';
+END_FUNCTION
+

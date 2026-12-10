@@ -1,0 +1,35 @@
+FUNCTION "TE_B01_CS_Signal" : Void
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Mirek_Mieszczak
+FAMILY : AVI_1500
+NAME : '100_Terminal'
+VERSION : 1.0
+   VAR_INPUT 
+      Ix_Status_Bit : Bool;
+      Ix_CS_IO_Signal : Bool;   // conveyor system input or output signal
+      Ii_Default_Color_ID : Int;   // Default color ID
+      Ii_Default_Text_No : Int;   // Default Text Number to be displayed
+   END_VAR
+
+   VAR_IN_OUT 
+      IQs_Attributes : "TP_101_Signal_Attributes";   // Attributes of the signal
+   END_VAR
+
+
+BEGIN
+	REGION
+	    IF #Ix_Status_Bit THEN
+	        #IQs_Attributes.Text_number := #Ii_Default_Text_No;
+	        IF #Ix_CS_IO_Signal THEN
+	            #IQs_Attributes.Color_number := #Ii_Default_Color_ID;
+	        ELSE
+	            #IQs_Attributes.Color_number := 0;
+	        END_IF;
+	    ELSE
+	        #IQs_Attributes.Text_number :=
+	        #IQs_Attributes.Color_number := 0;
+	    END_IF;
+	    
+	END_REGION
+END_FUNCTION
+

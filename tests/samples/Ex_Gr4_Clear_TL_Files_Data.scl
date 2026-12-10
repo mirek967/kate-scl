@@ -1,0 +1,59 @@
+FUNCTION "Ex_Gr4_Clear_TL_Files_Data" : Int
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      Iusi_Area : USInt;
+      Ix_Clear_RO_File_Data : Bool;   // Clear data of read only files too
+      Is_FunctionName : WString;   // Name of function calling this block for debugging purposes
+   END_VAR
+
+   VAR_IN_OUT 
+      IOu_ADA_Map_List : "1940_File_List_Array";   // List of File data mappings
+   END_VAR
+
+   VAR_TEMP 
+      Ti_Status : Int;
+      Ti_Loop_Cointer : Int;
+      Tui_TestValue : UInt;
+   END_VAR
+
+
+BEGIN
+	REGION Perform cleaning of all File data in TL
+	    #Ex_Gr4_Clear_TL_Files_Data := 2;
+	    FOR #Ti_Loop_Cointer := 1 TO 64 DO
+	        IF #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].File_Entry_Exists THEN
+	            #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].Faulty_Entry := FALSE;
+	            IF #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].File_Data_Present
+	                AND (#IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].File_Attributes = 0 OR #Ix_Clear_RO_File_Data)
+	            THEN
+	                #Ti_Status := "AL_Fill_Char_Array"(Ic_Fill_Char := ' ',
+	                                                   Ida_Data_DB := #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].File_Storage_DB,
+	                                                   Iui_Start_Index := #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].File_Offset,
+	                                                   Iui_Count_Chars := #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].File_Length);
+	                #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].FileData_From_TL :=
+	                #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].TL_FileData_Written :=
+	                #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].File_Data_Present :=
+	                #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].Faulty_Entry := FALSE;
+	                IF #Ti_Status <> 0 THEN
+	                    #Tui_TestValue := #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].File_Offset;
+	                    #Tui_TestValue := #IOu_ADA_Map_List.File_Entry[#Ti_Loop_Cointer].File_Length;
+	                    "PMC_Set_Dynamic_MSG"(Iusi_MessageType := "Cusi_PMC_BM_MsgType_Warning",
+	                                          Iusi_Message_Group := "Cusi_PMC_BM_MsgGroup_AreaX" + #Iusi_Area,
+	                                          Iusi_Message_Subgroup := "Cusi_PMC_BM_WrnArea_Exec",
+	                                          Iui_Message_No := "Cui_Ex_Msg_092_ErrorOnDataClear");
+	                    
+	                    "MQTT_Store_Message"(Iusi_WorkAreaNo := #Iusi_Area,
+	                                         Iusi_MessageType := "Cusi_PMC_BM_MsgType_Warning",
+	                                         Iusi_Message_Group := "Cusi_PMC_BM_MsgGroup_AreaX" + #Iusi_Area,
+	                                         Iusi_Message_SubGroup := "Cusi_PMC_BM_WrnArea_Exec",
+	                                         Iui_Message_No := "Cui_Ex_Msg_092_ErrorOnDataClear",
+	                                         Isw_BlockName := #Is_FunctionName);
+	                    #Ex_Gr4_Clear_TL_Files_Data := 0;
+	                END_IF;
+	            END_IF;
+	        END_IF;
+	    END_FOR;
+	END_REGION
+END_FUNCTION
+

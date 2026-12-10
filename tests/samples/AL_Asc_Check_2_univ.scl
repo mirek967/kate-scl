@@ -1,0 +1,104 @@
+FUNCTION "AL_Asc_Check_2_univ" : Bool
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      START : Bool;   // Start flag
+      Ii_Start_Index : Int;   // Starting index in the array, from which checking have to be done
+      Ii_Count_to_Check : Int;   // Count of characters to be checked
+      REPLACE : Char;   // Replace character
+   END_VAR
+
+   VAR_OUTPUT 
+      Qx_Changed : Bool;   // Changed status
+   END_VAR
+
+   VAR_IN_OUT 
+      IO_Char_Array : Variant;   // Array of chars to be checked, and modified
+   END_VAR
+
+   VAR_TEMP 
+      Tpr_String : REF_TO String;
+      Tpr_DB_Any : REF_TO DB_ANY;
+      Ti_Status : Int;
+      Ti_Lower_Bound : DInt;
+      Ti_Upper_Bound : DInt;
+      Ti_Loop_counter : Int;
+      Ti_Amount : Int;
+      Ti_Lower_Limit : Int;
+      Ti_Upper_Limit : Int;
+      Tc_Array_Element : Char;
+   END_VAR
+
+   VAR CONSTANT 
+      Cc_low_allowed_value : Char := ' ';   // Lowest allowed character value
+      Cc_high_allowed_value : Char := '~';   // Highest  allowed character value
+   END_VAR
+
+
+BEGIN
+	REGION Initialize
+	    #Qx_Changed := FALSE;
+	    IF NOT #START THEN
+	        #AL_Asc_Check_2_univ := FALSE;
+	        RETURN;
+	    END_IF;
+	    #AL_Asc_Check_2_univ := TRUE;
+	END_REGION
+	
+	REGION Check type of Array to be searched
+	    IF TypeOf(#IO_Char_Array) = String THEN
+	        REGION Perform action on string
+	            #Tpr_String ?= #IO_Char_Array;
+	            IF #Tpr_String <> NULL THEN
+	                IF #Ii_Start_Index > 0 AND #Ii_Start_Index < LEN(#Tpr_String^) THEN
+	                    
+	                    #Ti_Amount := MIN(IN1 := LEN(IN := #Tpr_String^), IN2 := #Ii_Start_Index + #Ii_Count_to_Check - 1);
+	                    FOR #Ti_Loop_counter := #Ii_Start_Index TO #Ti_Amount DO
+	                        IF #Tpr_String^[#Ti_Loop_counter] < #Cc_low_allowed_value OR #Tpr_String^[#Ti_Loop_counter] > #Cc_low_allowed_value THEN
+	                            #Tpr_String^[#Ti_Loop_counter] := #REPLACE;
+	                            #Qx_Changed := TRUE;
+	                        END_IF;
+	                    END_FOR;
+	                    #AL_Asc_Check_2_univ := FALSE;
+	                END_IF;
+	            END_IF;
+	        END_REGION
+	    ELSIF IS_ARRAY(#IO_Char_Array) AND TypeOfElements(#IO_Char_Array) = Char THEN
+	        REGION perform action on array of chars
+	            ;
+	            //Don't handle it here. It woull be very slow
+	            //So better it is to use AL_ASC_CHECK_2_ArrChr
+	            //The problem is I don't know length of the array
+	            //and I cannot make ref_to array[*] of chars
+	            //So the only way is to use move_blk_variant, which is very slow
+	        END_REGION
+	    ELSIF TypeOf(#IO_Char_Array) = DB_ANY THEN
+	        #Tpr_DB_Any ?= #IO_Char_Array;
+	        // This is also slow, but for now there is no other way 
+	        // to handle array DB. 
+	        // Calling ReadFromArrayDB for each char is an overkill
+	        #Ti_Amount := #Ii_Start_Index + #Ii_Count_to_Check - 1;
+	        
+	        FOR #Ti_Loop_counter := #Ii_Start_Index TO #Ti_Amount DO
+	            #Ti_Status := ReadFromArrayDB(db := #Tpr_DB_Any^, index := #Ti_Loop_counter, value => #Tc_Array_Element);
+	            IF #Ti_Status <> 0 THEN
+	                RETURN;
+	            END_IF;
+	            IF #Tc_Array_Element < #Cc_low_allowed_value OR #Tc_Array_Element > #Cc_low_allowed_value THEN
+	                #Ti_Status := WriteToArrayDB(db := #Tpr_DB_Any^, index := #Ti_Loop_counter, value := #REPLACE);
+	                #Tc_Array_Element := #REPLACE;
+	                #Qx_Changed := TRUE;
+	            END_IF;
+	        END_FOR;
+	        #AL_Asc_Check_2_univ := FALSE;
+	    END_IF;
+	END_REGION
+	    
+	
+	
+	
+	
+	
+	
+END_FUNCTION
+

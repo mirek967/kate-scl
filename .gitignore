@@ -1,0 +1,25 @@
+# Build directories
+build/
+build-*/
+_build/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+*.o
+*.so
+*.a
+
+# Packaging output
+*.tar.gz
+dist/
+
+# Editors
+*~
+*.swp
+.kateproject.d/
+.vscode/
+.idea/

@@ -1,0 +1,63 @@
+{SCL_OverwriteBlocks:='y' ; SCL_CreateObject:='y'}
+// STEP 7 v5.x SCL test source (written for the test suite)
+TYPE UDT10
+  STRUCT
+    speed   : INT;
+    running : BOOL;
+  END_STRUCT
+END_TYPE
+
+DATA_BLOCK DB10 UDT10
+BEGIN
+  speed := 0;
+END_DATA_BLOCK
+
+FUNCTION_BLOCK FB10
+TITLE = 'Motor control'
+VERSION : '1.2'
+AUTHOR : Mirek
+KNOW_HOW_PROTECT
+
+CONST
+  MAX_SPEED := 1500;
+END_CONST
+
+VAR_INPUT
+  start : BOOL;
+  stop  : BOOL := TRUE;
+  delay : TIME := T#2s500ms;
+END_VAR
+VAR
+  timer1 : SFB4;          (* TON instance *)
+  data   : ARRAY[1..10] OF WORD;
+  i      : INT;
+  ptr    : ANY;
+END_VAR
+LABEL
+  ErrJump;
+END_LABEL
+
+BEGIN
+  timer1(IN := start AND NOT stop, PT := delay);
+  IF timer1.Q THEN
+    Q4.0 := TRUE;
+    MW20 := W#16#00FF;
+    DB10.DBW0 := INT_TO_WORD(MAX_SPEED);
+  ELSIF %I0.1 THEN
+    FOR i := 1 TO 10 BY 1 DO
+      data[i] := 16#0;
+    END_FOR;
+  ELSE
+    REPEAT
+      i := i - 1;
+    UNTIL i <= 0
+    END_REPEAT;
+  END_IF;
+  CASE i OF
+    1..5: OK := FALSE;
+  ELSE
+    GOTO ErrJump;
+  END_CASE;
+ErrJump:
+  S_ODT(T_NO := T5, S := start, TV := S5T#10s);
+END_FUNCTION_BLOCK
